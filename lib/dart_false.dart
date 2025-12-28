@@ -43,22 +43,22 @@ class Interpreter {
     addBuiltins();
   }
 
+  String get op => _code[_ip];
+
   /// Returns the top element of the stack without removing it, or null if stack is empty
   int? get top {
-    try {
-      return _stack.peek(0);
-    } catch (_) {
+    if (_stack.isEmpty) {
       return null;
     }
+    return _stack.peek(0);
   }
 
   /// Returns the top element of the stack and removes it, or null if stack is empty
   int? pop() {
-    try {
-      return _stack.pop();
-    } catch (_) {
+    if (_stack.isEmpty) {
       return null;
     }
+    return _stack.pop();
   }
 
   int getOpIndex(String ch) {
@@ -137,7 +137,11 @@ class Interpreter {
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
-      _stack.push(n1 ~/ n2);
+      if (n2 == 0) {
+        _stack.push(0);
+      } else {
+        _stack.push(n1 ~/ n2);
+      }
     });
 
     /// _     n         -n              1_
@@ -274,14 +278,19 @@ class Interpreter {
   bool isLower(String s) => RegExp(r'^[a-z]$').hasMatch(s);
 
   void skipWhitespaces() {
-    while (_ip < _code.length && RegExp(r'\s').hasMatch(_code[_ip])) {
-      _ip++;
+    while (_ip < _code.length) {
+      final char = op;
+      if (char == ' ' || char == '\t' || char == '\n' || char == '\r') {
+        _ip++;
+      } else {
+        break;
+      }
     }
   }
 
   void skipComment() {
     // Skip everything between { and }
-    while (_ip < _code.length && _code[_ip] != '}') {
+    while (_ip < _code.length && op != '}') {
       _ip++;
     }
     if (_ip < _code.length) {
@@ -293,7 +302,7 @@ class Interpreter {
     _code = code;
     _ip = 0;
 
-    final instructions = parseBlock();
+    final instructions = parseBlock(isRoot: true);
     for (final inst in instructions) {
       inst();
     }
@@ -303,12 +312,12 @@ class Interpreter {
     var functions = <InstFunc>[];
 
     while (_ip < _code.length) {
-      var op = _code[_ip];
       if (!isRoot && op == ']') {
         _ip++;
         return functions;
       }
       skipWhitespaces();
+      if (_ip >= _code.length) return functions;
       if (op == '{') {
         skipComment();
       } else if (op == '[') {
@@ -325,7 +334,7 @@ class Interpreter {
         continue;
       } else if (isDigit(op)) {
         var num = 0;
-        while (_ip < _code.length && isDigit(_code[_ip])) {
+        while (_ip < _code.length && isDigit(op)) {
           num = num * 10 + (_code.codeUnitAt(_ip) - 48);
           _ip++;
         }
@@ -334,20 +343,22 @@ class Interpreter {
         });
         continue;
       } else if (isLower(op)) {
+        final byte = op.codeUnitAt(0);
         functions.add(() {
-          _stack.push(op.codeUnitAt(0));
+          _stack.push(byte);
         });
         _ip++;
       } else if (isUpper(op)) {
+        final byte = op.toLowerCase().codeUnitAt(0);
         functions.add(() {
-          _stack.push(_vars[op.toLowerCase().codeUnitAt(0)]);
+          _stack.push(_vars[byte]);
         });
         _ip++;
       } else if (op == '"') {
         _ip++;
         var content = StringBuffer();
-        while (_ip < _code.length && _code[_ip] != '"') {
-          content.write(_code[_ip]);
+        while (_ip < _code.length && op != '"') {
+          content.write(op);
           _ip++;
         }
         _ip++;
@@ -358,7 +369,8 @@ class Interpreter {
       } else if (op == '\'') {
         _ip++;
         if (_ip < _code.length) {
-          functions.add(() => _stack.push(_code.codeUnitAt(_ip)));
+          final byte = _code.codeUnitAt(_ip);
+          functions.add(() => _stack.push(byte));
         }
         _ip++;
       } else {
