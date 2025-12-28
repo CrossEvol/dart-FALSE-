@@ -1,13 +1,40 @@
 import 'dart:io';
 
+import 'package:dart_false/dart_false.dart';
+
 void main(List<String> arguments) {
-  print('请输入一个字符，然后按回车键...');
+  final interpreter = Interpreter();
 
-  // 读取单个字节
-  int byte = stdin.readByteSync();
+  print('False REPL - 输入代码执行，输入 "quit" 或 "exit" 退出');
+  print('----------------------------------------');
 
-  print('读取到的字节值: $byte');
-  print('对应的字符: ${String.fromCharCode(byte)}');
-  print('十六进制表示: 0x${byte.toRadixString(16)}');
-  print('二进制表示: ${byte.toRadixString(2)}');
+  while (true) {
+    stdout.write('> ');
+
+    final line = stdin.readLineSync();
+
+    if (line == null) {
+      break;
+    }
+
+    final trimmed = line.trim();
+
+    // 检查退出命令
+    if (trimmed == 'quit' || trimmed == 'exit' || trimmed == 'q') {
+      print('再见！');
+      break;
+    }
+
+    // 跳过空行
+    if (trimmed.isEmpty) {
+      continue;
+    }
+
+    try {
+      interpreter.eval(trimmed);
+      print(interpreter.top);
+    } catch (e) {
+      print('错误: $e');
+    }
+  }
 }
