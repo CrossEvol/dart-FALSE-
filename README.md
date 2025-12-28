@@ -55,10 +55,8 @@ classDiagram
         - vars: [i32; 128]
         - stack: Stack~i32~
         - ret: Stack~i32~
-        - output: ~u8~[]
-        - input: ~u8~[]
-        + new(smem, rmem) False
-        +eval(code) Option~i32~
+        + new() False
+        +eval(code) 
     }
 
     class Stack~T~ {
@@ -71,8 +69,6 @@ classDiagram
     False "1" --> "1" Stack : stack (数据栈)
     False "1" --> "1" Stack : ret (返回栈)
     False "1" --> "*" i32 : vars (变量数组)
-    False "1" --> "*" u8 : output
-    False "1" --> "*" u8 : input
 ```
 ### verify number or function 
 see whether it has the `!` follow it , only execute mark can convert the address to function, or it should be a simple number
