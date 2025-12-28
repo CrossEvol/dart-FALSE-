@@ -85,55 +85,55 @@ class Interpreter {
       '?' => 19,
       '#' => 20,
       '.' => 21,
-      ',' => 23,
-      '^' => 24,
-      'ß' => 25,
+      ',' => 22,
+      '^' => 23,
+      'ß' => 24,
       _ => -1,
     };
   }
 
   void addBuiltins() {
-    /// :     n,varadr  -               1a:
+    ///  0 :     n,varadr  -               1a:
     _funcs.add(() {
       final address = _stack.pop();
       final value = _stack.pop();
       _vars[address] = value;
     });
 
-    /// ;     varadr    varvalue        a;
+    ///  1 ;     varadr    varvalue        a;
     _funcs.add(() {
       final address = _stack.pop();
       _stack.push(_vars[address]);
     });
 
-    /// !     function  -               f;!
+    ///  2 !     function  -               f;!
     _funcs.add(() {
       final index = _stack.pop();
       _funcs[index].call();
     });
 
-    /// +     n1,n2     n1+n2           1 2+
+    ///  3 +     n1,n2     n1+n2           1 2+
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push(n1 + n2);
     });
 
-    /// -     n1,n2     n1-n2           1 2-
+    ///  4 -     n1,n2     n1-n2           1 2-
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push(n1 - n2);
     });
 
-    /// *     n1,n2     n1*n2           1 2*
+    /// 5 *     n1,n2     n1*n2           1 2*
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push(n1 * n2);
     });
 
-    /// /     n1,n2     n1/n2           1 2/
+    /// 6 /     n1,n2     n1/n2           1 2/
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
@@ -144,66 +144,66 @@ class Interpreter {
       }
     });
 
-    /// _     n         -n              1_
+    ///  7 _     n         -n              1_
     _funcs.add(() {
       final n = _stack.pop();
       _stack.push(-n);
     });
 
-    /// <     n1,n2     n1<n2           3 2<
+    ///  8 <     n1,n2     n1<n2           3 2<
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push(n1 < n2 ? 1 : 0);
     });
 
-    /// =     n1,n2     n1=n2           1 2=
+    ///  9 =     n1,n2     n1=n2           1 2=
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push(n1 == n2 ? 1 : 0);
     });
 
-    /// >     n1,n2     n1>n2           1 2>
+    /// 10 >     n1,n2     n1>n2           1 2>
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push(n1 > n2 ? 1 : 0);
     });
 
-    /// &     n1,n2     n1 and n2       1 2&
+    /// 11 &     n1,n2     n1 and n2       1 2&
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push((n1 != 0 && n2 != 0) ? 1 : 0);
     });
 
-    /// |     n1,n2     n1 or n2        1 2|
+    /// 12 |     n1,n2     n1 or n2        1 2|
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
       _stack.push((n1 != 0 || n2 != 0) ? 1 : 0);
     });
 
-    /// ~     n         not n           0~
+    /// 13 ~     n         not n           0~
     _funcs.add(() {
       final n = _stack.pop();
       _stack.push(n == 0 ? 1 : 0);
     });
 
-    /// $     n         n,n             1$
+    /// 14 $     n         n,n             1$
     _funcs.add(() {
       final n = _stack.pop();
       _stack.push(n);
       _stack.push(n);
     });
 
-    /// %     n         -               1%
+    /// 15 %     n         -               1%
     _funcs.add(() {
       _stack.pop();
     });
 
-    /// \     n1,n2     n2,n1           1 2\
+    /// 16 \     n1,n2     n2,n1           1 2\
     _funcs.add(() {
       final n2 = _stack.pop();
       final n1 = _stack.pop();
@@ -211,7 +211,7 @@ class Interpreter {
       _stack.push(n1);
     });
 
-    /// @     n1,n2,n3   n2,n3,n1         1 2 3@
+    /// 17 @     n1,n2,n3   n2,n3,n1         1 2 3@
     _funcs.add(() {
       final n3 = _stack.pop();
       final n2 = _stack.pop();
@@ -221,13 +221,13 @@ class Interpreter {
       _stack.push(n1);
     });
 
-    /// ø     n         nth item        2ø
+    /// 18 ø     n         nth item        2ø
     _funcs.add(() {
       final n = _stack.pop();
       _stack.push(_stack.peek(n));
     });
 
-    /// ?     bool,fun  -               a;2=[1f;!]?
+    /// 19 ?     bool,fun  -               a;2=[1f;!]?
     _funcs.add(() {
       final then_index = _stack.pop();
       final condition = _stack.pop();
@@ -236,7 +236,7 @@ class Interpreter {
       }
     });
 
-    /// #     bool,fun  -               1[$100<][1+]#
+    /// 20 #     bool,fun  -               1[$100<][1+]#
     _funcs.add(() {
       final step_index = _stack.pop();
       final condition_index = _stack.pop();
@@ -247,25 +247,25 @@ class Interpreter {
       }
     });
 
-    /// .     n         -               1.
+    /// 21 .     n         -               1.
     _funcs.add(() {
       var num = _stack.pop();
       stdout.write(num);
     });
 
-    /// ,     ch        -               10,
+    /// 22 ,     ch        -               10,
     _funcs.add(() {
       final codeUnit = _stack.pop();
       stdout.writeCharCode(codeUnit);
     });
 
-    /// ^     -         ch              ^
+    /// 23 ^     -         ch              ^
     _funcs.add(() {
       final byte = stdin.readByteSync();
       _stack.push(byte);
     });
 
-    /// ß     -         -               ß
+    /// 24 ß     -         -               ß
     _funcs.add(() {
       stdout.flush();
     });
